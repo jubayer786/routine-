@@ -130,7 +130,7 @@
       display: none;
     }
 
-    /* Collapsible Top Notice Board */
+    /* Collapsible Top Notice Board (1-2 lines preview, click to read full) */
     .notice-board {
       background: #fffbeb;
       border: 1px solid #fcd34d;
@@ -138,40 +138,30 @@
       border-radius: 14px;
       margin-bottom: 20px;
       box-shadow: var(--shadow);
-      overflow: hidden;
+      padding: 13px 18px;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
 
-    .notice-board summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 13px 18px;
+    .notice-board:hover {
+      background: #fef9c3;
+    }
+
+    .notice-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 6px;
       user-select: none;
-      color: #78350f;
-      font-size: 0.96rem;
     }
 
-    .notice-board summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .notice-summary-text {
+    .notice-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0;
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .notice-summary-text span {
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #78350f;
+      font-size: 0.98rem;
     }
 
     .notice-toggle {
@@ -193,27 +183,42 @@
       transition: transform 0.2s ease;
     }
 
-    .notice-board[open] .notice-arrow {
+    .notice-board.expanded .notice-arrow {
       transform: rotate(180deg);
     }
 
-    .notice-body {
-      padding: 0 18px 16px 18px;
+    .notice-preview {
+      color: var(--text);
+      font-size: 0.93rem;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .notice-full {
+      display: none;
+      padding-left: 18px;
+      margin-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid #fde68a;
-      padding-top: 12px;
+      flex-direction: column;
+      gap: 8px;
       color: var(--text);
       font-size: 0.94rem;
     }
 
-    .notice-body ul {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .notice-full li {
+      line-height: 1.55;
     }
 
-    .notice-body li {
-      line-height: 1.55;
+    .notice-board.expanded .notice-preview {
+      display: none;
+    }
+
+    .notice-board.expanded .notice-full {
+      display: flex;
     }
 
     /* Stats Grid */
@@ -424,30 +429,33 @@
       </div>
     </div>
 
-    <!-- Top Notice Board (1-line collapsible) -->
-    <details class="notice-board">
-      <summary>
-        <div class="notice-summary-text">
+    <!-- Top Notice Board (1-2 lines preview, click to read full) -->
+    <section class="notice-board" id="noticeBoard" role="button" tabindex="0" aria-expanded="false">
+      <div class="notice-header">
+        <div class="notice-title-wrap">
           <span>📢</span>
-          <strong>নোটিশ বোর্ড:</strong>
-          <span>দায়িত্ব, চাল ভেজানো ও বাজারের জরুরি নিয়মাবলি</span>
+          <strong>নোটিশ বোর্ড</strong>
         </div>
-        <span class="notice-toggle">পড়ুন <span class="notice-arrow">▾</span></span>
-      </summary>
-      <div class="notice-body">
-        <ul>
-          <li>
-            <b>চাল ভেজানো:</b> দুই বেলার জন্য ছয় পট চাল রান্নার অন্তত এক ঘণ্টা আগে থেকেই ভিজিয়ে রাখবেন।
-          </li>
-          <li>
-            <b>দায়িত্ব পরিবর্তন:</b> যার যেদিন দায়িত্ব থাকবে, সেদিন তার কোনো সমস্যা হলে তার পরের দিন যার দায়িত্ব তার সাথে আলোচনা করে দিন পাল্টে নিতে পারবেন। এর জন্য আলাদা করে আমার সাথে আলোচনার প্রয়োজন নেই—যার সাথে পাল্টাবেন তার সাথে কথা বলে নিবেন, সে রাজি হলেই হবে।
-          </li>
-          <li>
-            <b>বাজার অনুপস্থিত থাকলে:</b> কোনো কারণে কোনো বাজার না থাকলে আগে থেকে "ভাই এটা নাই, ওইটা নাই" বলার প্রয়োজন নেই। বাহির থেকে যা মনে চায় (গরু, হাঁস, মুরগি—যা পাওয়া যায়) এনে রান্না করে সবাইকে খাওয়ানোর পর দায়িত্বরত ব্যক্তির কাছ থেকে টাকা নিয়ে নিবেন।
-          </li>
-        </ul>
+        <span class="notice-toggle" id="noticeToggleBtn">
+          <span id="noticeToggleText">আরও পড়ুন</span>
+          <span class="notice-arrow">▾</span>
+        </span>
       </div>
-    </details>
+      <p class="notice-preview">
+        <b>চাল ভেজানো:</b> দুই বেলার জন্য ছয় পট চাল রান্নার অন্তত এক ঘণ্টা আগে থেকেই ভিজিয়ে রাখবেন। <b>দায়িত্ব পরিবর্তন:</b> যার যেদিন দায়িত্ব থাকবে, সেদিন তার কোনো সমস্যা হলে পরের দিন যার দায়িত্ব তার সাথে আলোচনা করে দিন পাল্টে নিতে পারবেন...
+      </p>
+      <ul class="notice-full">
+        <li>
+          <b>চাল ভেজানো:</b> দুই বেলার জন্য ছয় পট চাল রান্নার অন্তত এক ঘণ্টা আগে থেকেই ভিজিয়ে রাখবেন।
+        </li>
+        <li>
+          <b>দায়িত্ব পরিবর্তন:</b> যার যেদিন দায়িত্ব থাকবে, সেদিন তার কোনো সমস্যা হলে তার পরের দিন যার দায়িত্ব তার সাথে আলোচনা করে দিন পাল্টে নিতে পারবেন। এর জন্য আলাদা করে আমার সাথে আলোচনার প্রয়োজন নেই—যার সাথে পাল্টাবেন তার সাথে কথা বলে নিবেন, সে রাজি হলেই হবে।
+        </li>
+        <li>
+          <b>বাজার অনুপস্থিত থাকলে:</b> কোনো কারণে কোনো বাজার না থাকলে আগে থেকে "ভাই এটা নাই, ওইটা নাই" বলার প্রয়োজন নেই। বাহির থেকে যা মনে চায় (গরু, হাঁস, মুরগি—যা পাওয়া যায়) এনে রান্না করে সবাইকে খাওয়ানোর পর দায়িত্বরত ব্যক্তির কাছ থেকে টাকা নিয়ে নিবেন।
+        </li>
+      </ul>
+    </section>
 
     <!-- Summary Stats -->
     <section class="stats-grid">
@@ -796,6 +804,26 @@
       });
     }
 
+    function initNoticeBoard() {
+      const board = document.getElementById("noticeBoard");
+      const toggleText = document.getElementById("noticeToggleText");
+
+      function toggleNotice() {
+        const expanded = board.classList.toggle("expanded");
+        board.setAttribute("aria-expanded", String(expanded));
+        toggleText.textContent = expanded ? "সংক্ষিপ্ত করুন" : "আরও পড়ুন";
+      }
+
+      board.addEventListener("click", toggleNotice);
+      board.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleNotice();
+        }
+      });
+    }
+
+    initNoticeBoard();
     initFilters();
     renderOverview();
     renderRoutine();
