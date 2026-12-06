@@ -444,9 +444,6 @@
             <p class="card-subtitle">তারিখ অনুযায়ী সকল খরচের বিবরণ</p>
           </div>
           <div class="filter-row">
-            <select id="expenseMemberFilter" aria-label="খরচদাতা অনুযায়ী ফিল্টার">
-              <option value="all">সবাই</option>
-            </select>
             <input type="text" id="expenseSearch" placeholder="বাজার খুঁজুন..." />
           </div>
         </div>
@@ -455,7 +452,6 @@
             <thead>
               <tr>
                 <th>তারিখ</th>
-                <th>কে করেছেন</th>
                 <th>বিবরণ</th>
                 <th>টাকা</th>
               </tr>
@@ -576,23 +572,16 @@
 
     function initFilters() {
       const routineFilter = document.getElementById("routineMemberFilter");
-      const expenseFilter = document.getElementById("expenseMemberFilter");
 
       APP_DATA.members.forEach((member) => {
-        const opt1 = document.createElement("option");
-        opt1.value = member;
-        opt1.textContent = member;
-        routineFilter.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = member;
-        opt2.textContent = member;
-        expenseFilter.appendChild(opt2);
+        const opt = document.createElement("option");
+        opt.value = member;
+        opt.textContent = member;
+        routineFilter.appendChild(opt);
       });
 
       document.getElementById("routineDaysSelect").addEventListener("change", renderRoutine);
       routineFilter.addEventListener("change", renderRoutine);
-      expenseFilter.addEventListener("change", renderExpenses);
       document.getElementById("expenseSearch").addEventListener("input", renderExpenses);
     }
 
@@ -708,7 +697,6 @@
     }
 
     function renderExpenses() {
-      const memberFilter = document.getElementById("expenseMemberFilter").value;
       const query = document.getElementById("expenseSearch").value.trim().toLowerCase();
       const tbody = document.getElementById("expenseTableBody");
       tbody.innerHTML = "";
@@ -716,17 +704,15 @@
       const filtered = [...APP_DATA.expenses]
         .sort((a, b) => b.date.localeCompare(a.date))
         .filter((item) => {
-          const matchesMember = memberFilter === "all" || item.paidBy === memberFilter;
-          const matchesQuery =
+          return (
             !query ||
             item.item.toLowerCase().includes(query) ||
-            item.paidBy.toLowerCase().includes(query) ||
-            item.date.includes(query);
-          return matchesMember && matchesQuery;
+            item.date.includes(query)
+          );
         });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">কোনো খরচের তথ্য পাওয়া যায়নি।</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-state">কোনো খরচের তথ্য পাওয়া যায়নি।</td></tr>';
         return;
       }
 
@@ -735,7 +721,6 @@
         const parsed = parseLocalDate(item.date);
         tr.innerHTML = `
           <td>${formatBnDate(parsed)}</td>
-          <td>${item.paidBy}</td>
           <td>${item.item}</td>
           <td class="amount">${formatCurrency(item.amount)}</td>
         `;
