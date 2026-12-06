@@ -561,7 +561,16 @@
       },
 
       // খরচের তালিকা (নতুন খরচ বললে এখানে যোগ করা হবে)
-      expenses: []
+      expenses: [
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "চাল", amount: 1340 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "পেঁয়াজ ও রসুন", amount: 140 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "চাল আনার ভাড়া", amount: 60 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "দই", amount: 10 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "গরু", amount: 400 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "চিনি ও দুধ", amount: 50 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "মসলা", amount: 60 },
+        { date: "2026-12-06", dateLabel: "ডিসেম্বর ২০২৬", item: "গাজর ও আলু", amount: 40 }
+      ]
     };
 
     // বাংলা বার ও মাসের নাম
@@ -772,7 +781,8 @@
           return (
             !query ||
             item.item.toLowerCase().includes(query) ||
-            item.date.includes(query)
+            item.date.includes(query) ||
+            (item.dateLabel && item.dateLabel.toLowerCase().includes(query))
           );
         });
 
@@ -783,9 +793,9 @@
 
       filtered.forEach((item) => {
         const tr = document.createElement("tr");
-        const parsed = parseLocalDate(item.date);
+        const dateText = item.dateLabel || formatBnDate(parseLocalDate(item.date));
         tr.innerHTML = `
-          <td>${formatBnDate(parsed)}</td>
+          <td>${dateText}</td>
           <td>${item.item}</td>
           <td class="amount">${formatCurrency(item.amount)}</td>
         `;
