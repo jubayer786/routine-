@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>রুটিন ও বাজার হিসাব</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f0f3ed;
+      --border: #e1e6dc;
+      --text: #1b241d;
+      --muted: #5f6c61;
+      --primary: #1f6f50;
+      --primary-soft: #e6f3ec;
+      --primary-dark: #15513a;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow: 0 6px 20px rgba(27, 36, 29, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hind Siliguri", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background: linear-gradient(135deg, #174f39 0%, #1f6f50 60%, #2a8561 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.98rem;
+    }
+
+    .hero-today-card {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 16px 20px;
+      min-width: 240px;
+    }
+
+    .hero-today-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .hero-today-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .hero-today-sub {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .demo-banner {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .demo-banner.hidden {
+      display: none;
+    }
+
+    .routine-note {
+      margin-top: 16px;
+      background: var(--primary-soft);
+      border: 1px solid #b7decb;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .routine-note strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .routine-note ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .routine-note li {
+      line-height: 1.55;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Main two-column layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Controls / Filters */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select,
+    input[type="text"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      outline: none;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Member Cards */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .member-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-soft);
+      transition: transform 0.15s ease;
+    }
+
+    .member-card.active-duty {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .member-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-soft {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .badge-positive {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .badge-negative {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .member-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--surface-soft);
+    }
+
+    th:first-child {
+      border-top-left-radius: 10px;
+    }
+
+    th:last-child {
+      border-top-right-radius: 10px;
+    }
+
+    tr.row-today {
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    tr.row-past {
+      opacity: 0.65;
+    }
+
+    .amount {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div>
+        <span class="hero-badge" id="cycleBadge">৪ জন • ৩ দিন পরপর পালা</span>
+        <h1 id="pageTitle">মেসের বাজার ও খাবারের রুটিন</h1>
+        <p id="pageSubtitle">প্রতিদিনের খাবারের দায়িত্ব ও বাজার খরচের লাইভ হিসাব</p>
+      </div>
+      <div class="hero-today-card">
+        <div class="hero-today-label" id="todayDateLabel">আজকের তারিখ</div>
+        <div class="hero-today-name" id="todayDutyPerson">—</div>
+        <div class="hero-today-sub" id="todayDutyDetail">আজকের খাবারের দায়িত্ব</div>
+      </div>
+    </header>
+
+    <!-- Sample Data Notice -->
+    <div class="demo-banner" id="demoBanner">
+      <span>ℹ️</span>
+      <div>
+        <strong>প্রাথমিক সেটআপ চলছে:</strong> ৪ জনের নাম যোগ করা হয়েছে। এখন কোন তারিখ থেকে কার ৩ দিনের দায়িত্ব শুরু ও বাজার খরচের তথ্য দিলে পুরো পেজটি চূড়ান্ত হয়ে যাবে।
+      </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">মোট বাজার খরচ</div>
+        <div class="stat-value" id="totalExpense">৳ ০</div>
+        <div class="stat-note" id="expenseCountNote">মোট ০টি বাজার এন্ট্রি</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">জনপ্রতি গড় খরচ (৪ জন)</div>
+        <div class="stat-value" id="perPersonExpense">৳ ০</div>
+        <div class="stat-note">সমান ৪ ভাগে বিভক্ত হিসাব</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">পরবর্তী দায়িত্ব</div>
+        <div class="stat-value" id="nextDutyPerson">—</div>
+        <div class="stat-note" id="nextDutyDate">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">সর্বশেষ আপডেট</div>
+        <div class="stat-value" id="lastUpdatedText">—</div>
+        <div class="stat-note" id="cycleStartText">রুটিন শুরু: —</div>
+      </div>
+    </section>
+
+    <!-- Member Summary -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">সদস্যদের হিসাব ও দায়িত্ব</h2>
+          <p class="card-subtitle">কে কত খরচ করেছেন এবং গড়ের তুলনায় ব্যালেন্স</p>
+        </div>
+      </div>
+      <div class="members-grid" id="membersGrid"></div>
+    </section>
+
+    <!-- Main Content: Routine & Expenses -->
+    <div class="main-grid">
+      <!-- Meal Routine Schedule -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">খাবারের দায়িত্বের রুটিন</h2>
+            <p class="card-subtitle">৬ ডিসেম্বর থেকে ৩১ ডিসেম্বর ২০২৬ পর্যন্ত নির্ধারিত তালিকা</p>
+          </div>
+          <div class="filter-row">
+            <select id="routineDaysSelect" aria-label="কয় দিনের রুটিন দেখবেন">
+              <option value="month" selected>এই মাস (৬–৩১ ডিসেম্বর)</option>
+              <option value="12">আগামী ১২ দিন</option>
+              <option value="30">আগামী ৩০ দিন</option>
+            </select>
+            <select id="routineMemberFilter" aria-label="সদস্য অনুযায়ী ফিল্টার">
+              <option value="all">সবাই</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>বার</th>
+                <th>দায়িত্বরত</th>
+                <th>চক্র / পালা</th>
+                <th>অবস্থা</th>
+              </tr>
+            </thead>
+            <tbody id="routineTableBody"></tbody>
+          </table>
+        </div>
+        <div class="routine-note" role="note">
+          <strong>দায়িত্ব, রান্না ও বাজারের নিয়মাবলি:</strong>
+          <ul>
+            <li>
+              <b>চাল ভেজানো:</b> দুই বেলার জন্য ছয় পট চাল রান্নার অন্তত এক ঘণ্টা আগে থেকেই ভিজিয়ে রাখবেন।
+            </li>
+            <li>
+              <b>দায়িত্ব পরিবর্তন:</b> যার যেদিন দায়িত্ব থাকবে, সেদিন তার কোনো সমস্যা হলে তার পরের দিন যার দায়িত্ব তার সাথে আলোচনা করে দিন পাল্টে নিতে পারবেন। এর জন্য আলাদা করে আমার সাথে আলোচনার প্রয়োজন নেই—যার সাথে পাল্টাবেন তার সাথে কথা বলে নিবেন, সে রাজি হলেই হবে।
+            </li>
+            <li>
+              <b>বাজার অনুপস্থিত থাকলে:</b> কোনো কারণে কোনো বাজার না থাকলে আগে থেকে "ভাই এটা নাই, ওইটা নাই" বলার প্রয়োজন নেই। বাহির থেকে যা মনে চায় (গরু, হাঁস, মুরগি—যা পাওয়া যায়) এনে রান্না করে সবাইকে খাওয়ানোর পর দায়িত্বরত ব্যক্তির কাছ থেকে টাকা নিয়ে নিবেন।
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Expense Ledger -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">বাজার ও খরচের তালিকা</h2>
+            <p class="card-subtitle">তারিখ অনুযায়ী সকল খরচের বিবরণ</p>
+          </div>
+          <div class="filter-row">
+            <select id="expenseMemberFilter" aria-label="খরচদাতা অনুযায়ী ফিল্টার">
+              <option value="all">সবাই</option>
+            </select>
+            <input type="text" id="expenseSearch" placeholder="বাজার খুঁজুন..." />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>কে করেছেন</th>
+                <th>বিবরণ</th>
+                <th>টাকা</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      যেকোনো নতুন বাজার খরচ বা রুটিন পরিবর্তনের কথা জানালেই এই পেজটি আপডেট করে দেওয়া হবে।
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ========================================================================
+     * ডেটা কনফিগারেশন — এখান থেকে সদস্য, রুটিন এবং খরচ সহজেই আপডেট করা যায়
+     * ========================================================================
+     */
+    const APP_DATA = {
+      isDemo: false,
+      title: "মেসের বাজার ও খাবারের রুটিন",
+      subtitle: "৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব",
+      currency: "৳",
+      lastUpdated: "2026-12-06",
+
+      // ৪ জন সদস্যের নাম (যে ক্রমে দায়িত্ব ঘুরবে)
+      members: [
+        "মাকসুদ ভাই",
+        "নাজমুল ভাই",
+        "সাব্বির ভাই",
+        "জুবায়ের"
+      ],
+
+      // রুটিন কনফিগারেশন
+      routine: {
+        startDate: "2026-12-06", // রবিবার — মাকসুদ ভাইয়ের দিন থেকে শুরু
+        endDate: "2026-12-31",   // এই মাসের শেষ পর্যন্ত নির্ধারিত তারিখ
+        daysPerTurn: 1           // প্রতিজনের দায়িত্ব ১ দিন (ফলে ৩ দিন পরপর নিজের পালা আসে)
+      },
+
+      // খরচের তালিকা (নতুন খরচ বললে এখানে যোগ করা হবে)
+      expenses: []
+    };
+
+    // বাংলা বার ও মাসের নাম
+    const BN_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+    const BN_MONTHS = [
+      "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+      "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+    ];
+
+    function toBnDigits(value) {
+      const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      return String(value).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    }
+
+    function formatCurrency(amount) {
+      const formatted = Math.round(amount).toLocaleString("en-US");
+      return `${APP_DATA.currency} ${toBnDigits(formatted)}`;
+    }
+
+    // YYYY-MM-DD স্ট্রিং থেকে লোকাল Date অবজেক্ট তৈরি (টাইমজোন এরর এড়াতে)
+    function parseLocalDate(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toIsoDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(date, days) {
+      const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function diffDays(dateA, dateB) {
+      const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    function formatBnDate(date) {
+      return `${toBnDigits(date.getDate())} ${BN_MONTHS[date.getMonth()]} ${toBnDigits(date.getFullYear())}`;
+    }
+
+    function getDutyInfo(targetDate) {
+      const startDate = parseLocalDate(APP_DATA.routine.startDate);
+      const daysPerTurn = APP_DATA.routine.daysPerTurn;
+      const members = APP_DATA.members;
+      const delta = diffDays(targetDate, startDate);
+
+      const turnNumber = Math.floor(delta / daysPerTurn);
+      const memberIndex = ((turnNumber % members.length) + members.length) % members.length;
+      const dayInTurn = (((delta % daysPerTurn) + daysPerTurn) % daysPerTurn) + 1;
+      const cycleNumber = Math.floor(turnNumber / members.length) + 1;
+
+      return {
+        member: members[memberIndex],
+        memberIndex,
+        dayInTurn,
+        daysPerTurn,
+        cycleNumber
+      };
+    }
+
+    function getTodayLocal() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function initFilters() {
+      const routineFilter = document.getElementById("routineMemberFilter");
+      const expenseFilter = document.getElementById("expenseMemberFilter");
+
+      APP_DATA.members.forEach((member) => {
+        const opt1 = document.createElement("option");
+        opt1.value = member;
+        opt1.textContent = member;
+        routineFilter.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = member;
+        opt2.textContent = member;
+        expenseFilter.appendChild(opt2);
+      });
+
+      document.getElementById("routineDaysSelect").addEventListener("change", renderRoutine);
+      routineFilter.addEventListener("change", renderRoutine);
+      expenseFilter.addEventListener("change", renderExpenses);
+      document.getElementById("expenseSearch").addEventListener("input", renderExpenses);
+    }
+
+    function renderOverview() {
+      document.getElementById("pageTitle").textContent = APP_DATA.title;
+      document.getElementById("pageSubtitle").textContent = APP_DATA.subtitle;
+      const gapDays = (APP_DATA.members.length - 1) * APP_DATA.routine.daysPerTurn;
+      document.getElementById("cycleBadge").textContent =
+        `${toBnDigits(APP_DATA.members.length)} জন • ${toBnDigits(gapDays)} দিন পরপর নিজের পালা`;
+
+      if (!APP_DATA.isDemo) {
+        document.getElementById("demoBanner").classList.add("hidden");
+      }
+
+      const today = getTodayLocal();
+      const todayDuty = getDutyInfo(today);
+
+      document.getElementById("todayDateLabel").textContent =
+        `আজ ${BN_DAYS[today.getDay()]}, ${formatBnDate(today)}`;
+      document.getElementById("todayDutyPerson").textContent = todayDuty.member;
+      document.getElementById("todayDutyDetail").textContent =
+        todayDuty.daysPerTurn === 1
+          ? `আজকের রান্না ও খাবারের দায়িত্ব (চক্র ${toBnDigits(todayDuty.cycleNumber)})`
+          : `খাবারের দায়িত্ব • পালার ${toBnDigits(todayDuty.dayInTurn)}/${toBnDigits(todayDuty.daysPerTurn)} তম দিন`;
+
+      // পরবর্তী ব্যক্তির দায়িত্ব কবে শুরু
+      const daysUntilNext = todayDuty.daysPerTurn - todayDuty.dayInTurn + 1;
+      const nextChangeDate = addDays(today, daysUntilNext);
+      const nextDuty = getDutyInfo(nextChangeDate);
+      document.getElementById("nextDutyPerson").textContent = nextDuty.member;
+      document.getElementById("nextDutyDate").textContent =
+        `${formatBnDate(nextChangeDate)} (${BN_DAYS[nextChangeDate.getDay()]})`;
+
+      document.getElementById("lastUpdatedText").textContent =
+        formatBnDate(parseLocalDate(APP_DATA.lastUpdated));
+      document.getElementById("cycleStartText").textContent =
+        `রুটিন শুরু: ${formatBnDate(parseLocalDate(APP_DATA.routine.startDate))}`;
+
+      // খরচ গণনা
+      const total = APP_DATA.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const perPerson = APP_DATA.members.length > 0 ? total / APP_DATA.members.length : 0;
+
+      document.getElementById("totalExpense").textContent = formatCurrency(total);
+      document.getElementById("expenseCountNote").textContent =
+        `মোট ${toBnDigits(APP_DATA.expenses.length)}টি বাজার এন্ট্রি`;
+      document.getElementById("perPersonExpense").textContent = formatCurrency(perPerson);
+
+      // সদস্য অনুযায়ী কার্ড
+      const spentByMember = {};
+      APP_DATA.members.forEach((m) => (spentByMember[m] = 0));
+      APP_DATA.expenses.forEach((e) => {
+        if (spentByMember[e.paidBy] !== undefined) {
+          spentByMember[e.paidBy] += Number(e.amount || 0);
+        }
+      });
+
+      const membersGrid = document.getElementById("membersGrid");
+      membersGrid.innerHTML = "";
+
+      APP_DATA.members.forEach((member) => {
+        const spent = spentByMember[member] || 0;
+        const balance = spent - perPerson;
+        const isToday = member === todayDuty.member;
+
+        let balanceText = "সমান হিসাব";
+        let balanceClass = "badge-soft";
+        if (balance > 0.5) {
+          balanceText = `পাবেন ${formatCurrency(balance)}`;
+          balanceClass = "badge-positive";
+        } else if (balance < -0.5) {
+          balanceText = `দিবেন ${formatCurrency(Math.abs(balance))}`;
+          balanceClass = "badge-negative";
+        }
+
+        const card = document.createElement("div");
+        card.className = `member-card ${isToday ? "active-duty" : ""}`;
+        card.innerHTML = `
+          <div class="member-top">
+            <span class="member-name">${member}</span>
+            ${isToday ? '<span class="badge badge-primary">আজ দায়িত্বে</span>' : ""}
+          </div>
+          <div class="member-meta">
+            <span>মোট খরচ করেছেন: <strong>${formatCurrency(spent)}</strong></span>
+            <span><span class="badge ${balanceClass}">${balanceText}</span></span>
+          </div>
+        `;
+        membersGrid.appendChild(card);
+      });
+    }
+
+    function renderRoutine() {
+      const mode = document.getElementById("routineDaysSelect").value;
+      const memberFilter = document.getElementById("routineMemberFilter").value;
+      const tbody = document.getElementById("routineTableBody");
+      tbody.innerHTML = "";
+
+      const today = getTodayLocal();
+      const todayIso = toIsoDate(today);
+      const start = parseLocalDate(APP_DATA.routine.startDate);
+      const monthEnd = parseLocalDate(APP_DATA.routine.endDate);
+
+      let viewStart = start;
+      let totalDays = 0;
+
+      if (mode === "month") {
+        viewStart = start;
+        totalDays = diffDays(monthEnd, start) + 1;
+      } else {
+        const daysCount = Number(mode);
+        const minStart = diffDays(today, start) >= 0 ? addDays(today, -2) : start;
+        viewStart = diffDays(minStart, start) < 0 ? start : minStart;
+        totalDays = daysCount;
+      }
+
+      let rowsRendered = 0;
+      for (let i = 0; i < totalDays; i++) {
+        const d = addDays(viewStart, i);
+        const duty = getDutyInfo(d);
+        if (memberFilter !== "all" && duty.member !== memberFilter) {
+          continue;
+        }
+
+        const iso = toIsoDate(d);
+        const deltaFromToday = diffDays(d, today);
+
+        let statusBadge = '<span class="badge badge-soft">আসছে</span>';
+        let rowClass = "";
+        if (iso === todayIso) {
+          statusBadge = '<span class="badge badge-primary">আজকে</span>';
+          rowClass = "row-today";
+        } else if (deltaFromToday < 0) {
+          statusBadge = '<span class="badge badge-soft">সম্পন্ন</span>';
+          rowClass = "row-past";
+        }
+
+        const turnText =
+          duty.daysPerTurn === 1
+            ? `চক্র ${toBnDigits(duty.cycleNumber)}`
+            : `দিন ${toBnDigits(duty.dayInTurn)}/${toBnDigits(duty.daysPerTurn)}`;
+
+        const tr = document.createElement("tr");
+        tr.className = rowClass;
+        tr.innerHTML = `
+          <td>${formatBnDate(d)}</td>
+          <td>${BN_DAYS[d.getDay()]}</td>
+          <td><strong>${duty.member}</strong></td>
+          <td>${turnText}</td>
+          <td>${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+        rowsRendered++;
+      }
+
+      if (rowsRendered === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">কোনো রুটিন পাওয়া যায়নি।</td></tr>';
+      }
+    }
+
+    function renderExpenses() {
+      const memberFilter = document.getElementById("expenseMemberFilter").value;
+      const query = document.getElementById("expenseSearch").value.trim().toLowerCase();
+      const tbody = document.getElementById("expenseTableBody");
+      tbody.innerHTML = "";
+
+      const filtered = [...APP_DATA.expenses]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter((item) => {
+          const matchesMember = memberFilter === "all" || item.paidBy === memberFilter;
+          const matchesQuery =
+            !query ||
+            item.item.toLowerCase().includes(query) ||
+            item.paidBy.toLowerCase().includes(query) ||
+            item.date.includes(query);
+          return matchesMember && matchesQuery;
+        });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">কোনো খরচের তথ্য পাওয়া যায়নি।</td></tr>';
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const tr = document.createElement("tr");
+        const parsed = parseLocalDate(item.date);
+        tr.innerHTML = `
+          <td>${formatBnDate(parsed)}</td>
+          <td>${item.paidBy}</td>
+          <td>${item.item}</td>
+          <td class="amount">${formatCurrency(item.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    initFilters();
+    renderOverview();
+    renderRoutine();
+    renderExpenses();
+  </script>
+</body>
+</html>
