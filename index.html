@@ -390,6 +390,13 @@
       white-space: nowrap;
     }
 
+    tfoot td {
+      background: var(--surface-soft);
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+      border-bottom: none;
+    }
+
     .empty-state {
       text-align: center;
       padding: 28px 12px;
@@ -526,6 +533,7 @@
               </tr>
             </thead>
             <tbody id="expenseTableBody"></tbody>
+            <tfoot id="expenseTableFoot"></tfoot>
           </table>
         </div>
       </section>
@@ -595,8 +603,25 @@
       return String(value).replace(/\d/g, (d) => bnDigits[Number(d)]);
     }
 
+    function sumAmountsExact(items) {
+      const totalCents = items.reduce((sum, item) => {
+        const val = Number(item.amount);
+        if (!Number.isFinite(val)) {
+          throw new Error(`Invalid expense amount for "${item.item}": ${item.amount}`);
+        }
+        return sum + Math.round(val * 100);
+      }, 0);
+      return totalCents / 100;
+    }
+
     function formatCurrency(amount) {
-      const formatted = Math.round(amount).toLocaleString("en-US");
+      const exactCents = Math.round(Number(amount) * 100);
+      const exactVal = exactCents / 100;
+      const hasDecimals = exactCents % 100 !== 0;
+      const formatted = exactVal.toLocaleString("en-US", {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2
+      });
       return `${APP_DATA.currency} ${toBnDigits(formatted)}`;
     }
 
@@ -704,8 +729,8 @@
       document.getElementById("cycleStartText").textContent =
         `রুটিন শুরু: ${formatBnDate(parseLocalDate(APP_DATA.routine.startDate))}`;
 
-      // খরচ গণনা
-      const total = APP_DATA.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      // খরচ গণনা (পূর্ণ পয়সা/সেন্ট ভিত্তিক নির্ভুল যোগফল)
+      const total = sumAmountsExact(APP_DATA.expenses);
 
       document.getElementById("totalExpense").textContent = formatCurrency(total);
       document.getElementById("expenseCountNote").textContent =
@@ -783,7 +808,9 @@
     function renderExpenses() {
       const query = document.getElementById("expenseSearch").value.trim().toLowerCase();
       const tbody = document.getElementById("expenseTableBody");
+      const tfoot = document.getElementById("expenseTableFoot");
       tbody.innerHTML = "";
+      tfoot.innerHTML = "";
 
       const filtered = [...APP_DATA.expenses]
         .sort((a, b) => b.date.localeCompare(a.date))
@@ -811,6 +838,17 @@
         `;
         tbody.appendChild(tr);
       });
+
+      const filteredTotal = sumAmountsExact(filtered);
+      const totalLabel = query
+        ? `ফিল্টারকৃত মোট (${toBnDigits(filtered.length)}টি)`
+        : `সর্বমোট (${toBnDigits(filtered.length)}টি)`;
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2">${totalLabel}</td>
+          <td class="amount">${formatCurrency(filteredTotal)}</td>
+        </tr>
+      `;
     }
 
     function initNoticeBoard() {
