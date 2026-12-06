@@ -375,11 +375,6 @@
         <div class="stat-note" id="expenseCountNote">মোট ০টি বাজার এন্ট্রি</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">জনপ্রতি গড় খরচ (৪ জন)</div>
-        <div class="stat-value" id="perPersonExpense">৳ ০</div>
-        <div class="stat-note">সমান ৪ ভাগে বিভক্ত হিসাব</div>
-      </div>
-      <div class="stat-card">
         <div class="stat-label">পরবর্তী দায়িত্ব</div>
         <div class="stat-value" id="nextDutyPerson">—</div>
         <div class="stat-note" id="nextDutyDate">—</div>
@@ -638,12 +633,10 @@
 
       // খরচ গণনা
       const total = APP_DATA.expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-      const perPerson = APP_DATA.members.length > 0 ? total / APP_DATA.members.length : 0;
 
       document.getElementById("totalExpense").textContent = formatCurrency(total);
       document.getElementById("expenseCountNote").textContent =
         `মোট ${toBnDigits(APP_DATA.expenses.length)}টি বাজার এন্ট্রি`;
-      document.getElementById("perPersonExpense").textContent = formatCurrency(perPerson);
     }
 
     function renderRoutine() {
