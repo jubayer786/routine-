@@ -261,38 +261,7 @@
       background: #fff;
     }
 
-    /* Member Cards */
-    .members-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-
-    .member-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: var(--surface-soft);
-      transition: transform 0.15s ease;
-    }
-
-    .member-card.active-duty {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-
-    .member-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .member-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
+    /* Badges */
     .badge {
       display: inline-block;
       padding: 2px 9px;
@@ -309,24 +278,6 @@
     .badge-soft {
       background: #e5e7eb;
       color: #374151;
-    }
-
-    .badge-positive {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
-    .badge-negative {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .member-meta {
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     /* Tables */
@@ -438,17 +389,6 @@
         <div class="stat-value" id="lastUpdatedText">—</div>
         <div class="stat-note" id="cycleStartText">রুটিন শুরু: —</div>
       </div>
-    </section>
-
-    <!-- Member Summary -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">সদস্যদের হিসাব ও দায়িত্ব</h2>
-          <p class="card-subtitle">কে কত খরচ করেছেন এবং গড়ের তুলনায় ব্যালেন্স</p>
-        </div>
-      </div>
-      <div class="members-grid" id="membersGrid"></div>
     </section>
 
     <!-- Main Content: Routine & Expenses -->
@@ -704,48 +644,6 @@
       document.getElementById("expenseCountNote").textContent =
         `মোট ${toBnDigits(APP_DATA.expenses.length)}টি বাজার এন্ট্রি`;
       document.getElementById("perPersonExpense").textContent = formatCurrency(perPerson);
-
-      // সদস্য অনুযায়ী কার্ড
-      const spentByMember = {};
-      APP_DATA.members.forEach((m) => (spentByMember[m] = 0));
-      APP_DATA.expenses.forEach((e) => {
-        if (spentByMember[e.paidBy] !== undefined) {
-          spentByMember[e.paidBy] += Number(e.amount || 0);
-        }
-      });
-
-      const membersGrid = document.getElementById("membersGrid");
-      membersGrid.innerHTML = "";
-
-      APP_DATA.members.forEach((member) => {
-        const spent = spentByMember[member] || 0;
-        const balance = spent - perPerson;
-        const isToday = member === todayDuty.member;
-
-        let balanceText = "সমান হিসাব";
-        let balanceClass = "badge-soft";
-        if (balance > 0.5) {
-          balanceText = `পাবেন ${formatCurrency(balance)}`;
-          balanceClass = "badge-positive";
-        } else if (balance < -0.5) {
-          balanceText = `দিবেন ${formatCurrency(Math.abs(balance))}`;
-          balanceClass = "badge-negative";
-        }
-
-        const card = document.createElement("div");
-        card.className = `member-card ${isToday ? "active-duty" : ""}`;
-        card.innerHTML = `
-          <div class="member-top">
-            <span class="member-name">${member}</span>
-            ${isToday ? '<span class="badge badge-primary">আজ দায়িত্বে</span>' : ""}
-          </div>
-          <div class="member-meta">
-            <span>মোট খরচ করেছেন: <strong>${formatCurrency(spent)}</strong></span>
-            <span><span class="badge ${balanceClass}">${balanceText}</span></span>
-          </div>
-        `;
-        membersGrid.appendChild(card);
-      });
     }
 
     function renderRoutine() {
