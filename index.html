@@ -617,6 +617,47 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .split-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      color: var(--notice-ink);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .split-note-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .split-receivable-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .split-receivable-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(180, 128, 42, 0.1);
+      border: 1px solid rgba(180, 128, 42, 0.22);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--notice-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
     .card-header {
       display: flex;
       flex-wrap: wrap;
@@ -1201,13 +1242,14 @@
             <tr>
               <th>সদস্য</th>
               <th>খাত</th>
-              <th class="text-right">পরিমাণ</th>
+              <th class="text-right">জনপ্রতি</th>
             </tr>
           </thead>
           <tbody id="lastMonthSplitBody"></tbody>
           <tfoot id="lastMonthSplitFoot"></tfoot>
         </table>
       </div>
+      <div class="split-note" id="lastMonthSplitNote"></div>
     </section>
   </div>
 
@@ -1244,7 +1286,11 @@
         title: "গত মাসের খরচ",
         note: "খাবার ও নেট বাবদ",
         totalAmount: 5120,
-        paidAmount: 4000
+        paidAmount: 4000,
+        receivables: [
+          { member: "নাজমুল ভাই", amount: 500 },
+          { member: "মাকসুদ ভাই", amount: 250 }
+        ]
       },
 
       // খরচের তালিকা (নতুন খরচ বললে এখানে যোগ করা হবে)
@@ -1446,7 +1492,7 @@
       document.getElementById("lastMonthStatLabel").textContent = lastMonth.title;
       document.getElementById("lastMonthTotal").textContent = formatCurrency(lastMonth.totalAmount);
       document.getElementById("lastMonthStatNote").textContent =
-        `পরিশোধিত ${formatCurrency(lastMonth.paidAmount)} • বাকি ${formatCurrency(remainingAmount)} (${formatCurrency(perPerson)}/জন)`;
+        `পরিশোধিত ${formatCurrency(lastMonth.paidAmount)} • বাকি ${formatCurrency(remainingAmount)} (জনপ্রতি ${formatCurrency(perPerson)})`;
     }
 
     function renderRoutine() {
@@ -1595,6 +1641,28 @@
           <td class="amount">${formatCurrency(remainingAmount)}</td>
         </tr>
       `;
+
+      const noteBox = document.getElementById("lastMonthSplitNote");
+      const receivables = Array.isArray(summary.receivables) ? summary.receivables : [];
+      if (receivables.length > 0) {
+        const tagsHtml = receivables
+          .map(
+            (r) =>
+              `<span class="split-receivable-tag">${r.member} পাবেন: ${formatCurrency(r.amount)}</span>`
+          )
+          .join("");
+        const receivableNames = receivables
+          .map((r) => `${r.member} (${formatCurrency(r.amount)})`)
+          .join(" ও ");
+        noteBox.innerHTML = `
+          <div class="split-note-title">পাওনা ও পরিশোধের নিয়ম (${formatCurrency(remainingAmount)} টাকার মধ্য থেকে):</div>
+          <div class="split-receivable-tags">${tagsHtml}</div>
+          <div>কারো হিসাব থেকে টাকা কেটে নেওয়া হবে না—পাওনাদারসহ সবাই অনুগ্রহপূর্বক জনপ্রতি <strong>${formatCurrency(perPersonDisplay)}</strong> করে দিয়ে দিলে, সেই টাকা থেকেই ${receivableNames}-এর পাওনা দিয়ে দেওয়া হবে।</div>
+        `;
+        noteBox.style.display = "block";
+      } else {
+        noteBox.style.display = "none";
+      }
     }
 
     function initNoticeBoard() {
