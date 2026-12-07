@@ -513,7 +513,7 @@
     /* ================= STATS GRID ================= */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -574,6 +574,24 @@
       color: var(--muted);
       margin-top: 8px;
       line-height: 1.45;
+    }
+
+    .stat-card-wide {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.4fr);
+      gap: 16px 24px;
+      align-items: center;
+    }
+
+    .stat-card-wide-summary {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stat-card-wide .split-note {
+      margin-top: 0;
     }
 
     /* ================= MAIN CONTENT GRID ================= */
@@ -961,7 +979,11 @@
       }
 
       .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stat-card-wide {
+        grid-template-columns: 1fr;
       }
 
       .main-grid {
@@ -1152,10 +1174,13 @@
         <div class="stat-value" id="lastUpdatedText">—</div>
         <div class="stat-note" id="cycleStartText">রুটিন শুরু: —</div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label" id="lastMonthStatLabel">গত মাসের খরচ</span>
-        <div class="stat-value" id="lastMonthTotal">—</div>
-        <div class="stat-note" id="lastMonthStatNote">খাবার ও নেট বাবদ</div>
+      <div class="stat-card stat-card-wide">
+        <div class="stat-card-wide-summary">
+          <span class="stat-label" id="lastMonthStatLabel">গত মাসের খরচ</span>
+          <div class="stat-value" id="lastMonthTotal">—</div>
+          <div class="stat-note" id="lastMonthStatNote">খাবার ও নেট বাবদ</div>
+        </div>
+        <div class="split-note" id="lastMonthSplitNote"></div>
       </div>
     </section>
 
@@ -1249,7 +1274,6 @@
           <tfoot id="lastMonthSplitFoot"></tfoot>
         </table>
       </div>
-      <div class="split-note" id="lastMonthSplitNote"></div>
     </section>
   </div>
 
