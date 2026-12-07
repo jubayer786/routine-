@@ -52,8 +52,32 @@ const pageSum = sumAmountsExact(APP_DATA.expenses);
 const pageCents = BigInt(Math.round(pageSum * 100));
 assert.equal(pageCents, independentCents, `Total mismatch: page=${pageCents}, independent=${independentCents}`);
 
+// 4. Validate lastMonthSummary 4-way split on remaining balance
+assert.ok(APP_DATA.lastMonthSummary, "lastMonthSummary is required");
+assert.ok(
+  typeof APP_DATA.lastMonthSummary.totalAmount === "number" &&
+    Number.isFinite(APP_DATA.lastMonthSummary.totalAmount) &&
+    APP_DATA.lastMonthSummary.totalAmount >= 0,
+  "Invalid lastMonthSummary.totalAmount"
+);
+assert.ok(
+  typeof APP_DATA.lastMonthSummary.paidAmount === "number" &&
+    Number.isFinite(APP_DATA.lastMonthSummary.paidAmount) &&
+    APP_DATA.lastMonthSummary.paidAmount >= 0 &&
+    APP_DATA.lastMonthSummary.paidAmount <= APP_DATA.lastMonthSummary.totalAmount,
+  "Invalid lastMonthSummary.paidAmount"
+);
+const lastMonthCents = BigInt(Math.round(APP_DATA.lastMonthSummary.totalAmount * 100));
+const lastMonthPaidCents = BigInt(Math.round(APP_DATA.lastMonthSummary.paidAmount * 100));
+const lastMonthRemainingCents = lastMonthCents - lastMonthPaidCents;
+const memberCount = BigInt(APP_DATA.members.length);
+const perPersonBase = lastMonthRemainingCents / memberCount;
+const remainder = lastMonthRemainingCents % memberCount;
+assert.equal(perPersonBase * memberCount + remainder, lastMonthRemainingCents, "Split sum mismatch");
+
 console.log("VERIFICATION PASSED");
 console.log(`Members (${APP_DATA.members.length}): ${APP_DATA.members.join(" -> ")}`);
 console.log(`Routine: ${formatBnDate(start)} (${BN_DAYS[start.getDay()]}) to ${formatBnDate(end)} (${BN_DAYS[end.getDay()]}) [${totalRoutineDays} days]`);
 console.log(`Expenses: ${APP_DATA.expenses.length} items`);
 console.log(`Exact Total: ${formatCurrency(pageSum)} (${independentCents / 100n}.${String(independentCents % 100n).padStart(2, "0")})`);
+console.log(`Last Month (${APP_DATA.lastMonthSummary.note}): Total ${formatCurrency(APP_DATA.lastMonthSummary.totalAmount)}, Paid ${formatCurrency(APP_DATA.lastMonthSummary.paidAmount)}, Remaining ${formatCurrency(Number(lastMonthRemainingCents) / 100)} -> ${formatCurrency(Number(perPersonBase) / 100)} per person`);

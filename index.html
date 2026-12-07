@@ -513,7 +513,7 @@
     /* ================= STATS GRID ================= */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -538,6 +538,7 @@
     .stat-card:nth-child(1) { animation-delay: 0.12s; }
     .stat-card:nth-child(2) { animation-delay: 0.17s; }
     .stat-card:nth-child(3) { animation-delay: 0.22s; }
+    .stat-card:nth-child(4) { animation-delay: 0.27s; }
 
     .stat-card:hover {
       transform: translateY(-2px);
@@ -595,6 +596,26 @@
 
     .main-grid .card:nth-child(1) { animation-delay: 0.26s; }
     .main-grid .card:nth-child(2) { animation-delay: 0.32s; }
+
+    .split-card {
+      margin-top: 20px;
+      animation-delay: 0.36s;
+    }
+
+    .split-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+      background: rgba(15, 92, 78, 0.08);
+      border: 1px solid rgba(15, 92, 78, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
 
     .card-header {
       display: flex;
@@ -898,6 +919,10 @@
         gap: 20px;
       }
 
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .main-grid {
         grid-template-columns: 1fr;
       }
@@ -1086,6 +1111,11 @@
         <div class="stat-value" id="lastUpdatedText">—</div>
         <div class="stat-note" id="cycleStartText">রুটিন শুরু: —</div>
       </div>
+      <div class="stat-card">
+        <span class="stat-label" id="lastMonthStatLabel">গত মাসের খরচ</span>
+        <div class="stat-value" id="lastMonthTotal">—</div>
+        <div class="stat-note" id="lastMonthStatNote">খাবার ও নেট বাবদ</div>
+      </div>
     </section>
 
     <!-- Main Content: Routine & Expenses -->
@@ -1155,6 +1185,30 @@
         </div>
       </section>
     </div>
+
+    <!-- Last Month Split Breakdown -->
+    <section class="card split-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">গত মাসের বাকি টাকার হিসাব</h2>
+          <p class="card-subtitle" id="lastMonthSplitSubtitle">খাবার ও নেট বাবদ বাকি টাকা ৪ জনের মধ্যে সমান ভাগ</p>
+        </div>
+        <span class="split-pill" id="lastMonthPerPersonBadge">জনপ্রতি ৳ ০</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>সদস্য</th>
+              <th>খাত</th>
+              <th class="text-right">পরিমাণ</th>
+            </tr>
+          </thead>
+          <tbody id="lastMonthSplitBody"></tbody>
+          <tfoot id="lastMonthSplitFoot"></tfoot>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1183,6 +1237,14 @@
         startDate: "2026-12-06", // রবিবার — মাকসুদ ভাইয়ের দিন থেকে শুরু
         endDate: "2026-12-31",   // এই মাসের শেষ পর্যন্ত নির্ধারিত তারিখ
         daysPerTurn: 1           // প্রতিজনের দায়িত্ব ১ দিন (ফলে ৩ দিন পরপর নিজের পালা আসে)
+      },
+
+      // গত মাসের খরচ (খাবার ও নেট বাবদ)
+      lastMonthSummary: {
+        title: "গত মাসের খরচ",
+        note: "খাবার ও নেট বাবদ",
+        totalAmount: 5120,
+        paidAmount: 4000
       },
 
       // খরচের তালিকা (নতুন খরচ বললে এখানে যোগ করা হবে)
@@ -1375,6 +1437,16 @@
       document.getElementById("totalExpense").textContent = formatCurrency(total);
       document.getElementById("expenseCountNote").textContent =
         `মোট ${toBnDigits(APP_DATA.expenses.length)}টি বাজার এন্ট্রি`;
+
+      // গত মাসের খরচ (খাবার ও নেট বাবদ)
+      const lastMonth = APP_DATA.lastMonthSummary;
+      const remainingCents = Math.round((lastMonth.totalAmount - lastMonth.paidAmount) * 100);
+      const remainingAmount = remainingCents / 100;
+      const perPerson = Math.round(remainingCents / APP_DATA.members.length) / 100;
+      document.getElementById("lastMonthStatLabel").textContent = lastMonth.title;
+      document.getElementById("lastMonthTotal").textContent = formatCurrency(lastMonth.totalAmount);
+      document.getElementById("lastMonthStatNote").textContent =
+        `পরিশোধিত ${formatCurrency(lastMonth.paidAmount)} • বাকি ${formatCurrency(remainingAmount)} (${formatCurrency(perPerson)}/জন)`;
     }
 
     function renderRoutine() {
@@ -1485,6 +1557,46 @@
       `;
     }
 
+    function renderLastMonthSplit() {
+      const summary = APP_DATA.lastMonthSummary;
+      const members = APP_DATA.members;
+      const totalCents = Math.round(Number(summary.totalAmount) * 100);
+      const paidCents = Math.round(Number(summary.paidAmount) * 100);
+      const remainingCents = totalCents - paidCents;
+      const remainingAmount = remainingCents / 100;
+      const baseCents = Math.floor(remainingCents / members.length);
+      const remainderCents = remainingCents % members.length;
+
+      const perPersonDisplay = remainingCents / members.length / 100;
+      document.getElementById("lastMonthSplitSubtitle").textContent =
+        `${summary.note}: মোট ${formatCurrency(summary.totalAmount)} − পরিশোধিত ${formatCurrency(summary.paidAmount)} = বাকি ${formatCurrency(remainingAmount)} (${toBnDigits(members.length)} জনে ভাগ)`;
+      document.getElementById("lastMonthPerPersonBadge").textContent =
+        `জনপ্রতি ${formatCurrency(perPersonDisplay)}`;
+
+      const tbody = document.getElementById("lastMonthSplitBody");
+      const tfoot = document.getElementById("lastMonthSplitFoot");
+      tbody.innerHTML = "";
+
+      members.forEach((member, idx) => {
+        const shareCents = baseCents + (idx < remainderCents ? 1 : 0);
+        const shareAmount = shareCents / 100;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${member}</strong></td>
+          <td>${summary.note} (বাকি ${formatCurrency(remainingAmount)} ÷ ${toBnDigits(members.length)})</td>
+          <td class="amount">${formatCurrency(shareAmount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2">সর্বমোট বাকি (${toBnDigits(members.length)} জন)</td>
+          <td class="amount">${formatCurrency(remainingAmount)}</td>
+        </tr>
+      `;
+    }
+
     function initNoticeBoard() {
       const board = document.getElementById("noticeBoard");
       const toggleText = document.getElementById("noticeToggleText");
@@ -1509,6 +1621,7 @@
     renderOverview();
     renderRoutine();
     renderExpenses();
+    renderLastMonthSplit();
   </script>
 </body>
 </html>
