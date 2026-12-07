@@ -1115,7 +1115,6 @@
                 <th>তারিখ</th>
                 <th>বার</th>
                 <th>দায়িত্বরত</th>
-                <th>চক্র / পালা</th>
                 <th>অবস্থা</th>
               </tr>
             </thead>
@@ -1423,18 +1422,12 @@
           rowClass = "row-past";
         }
 
-        const turnText =
-          duty.daysPerTurn === 1
-            ? `চক্র ${toBnDigits(duty.cycleNumber)}`
-            : `দিন ${toBnDigits(duty.dayInTurn)}/${toBnDigits(duty.daysPerTurn)}`;
-
         const tr = document.createElement("tr");
         tr.className = rowClass;
         tr.innerHTML = `
           <td>${formatBnDate(d)}</td>
           <td>${BN_DAYS[d.getDay()]}</td>
           <td><strong>${duty.member}</strong></td>
-          <td>${turnText}</td>
           <td>${statusBadge}</td>
         `;
         tbody.appendChild(tr);
@@ -1442,7 +1435,7 @@
       }
 
       if (rowsRendered === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">কোনো রুটিন পাওয়া যায়নি।</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">কোনো রুটিন পাওয়া যায়নি।</td></tr>';
       }
     }
 
