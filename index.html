@@ -1746,6 +1746,7 @@
           : `মোট ${toBnDigits(currentExpenses.length)}টি বাজার এন্ট্রি`;
 
       renderExpenses();
+    switchMonth("january");
     }
 
     function renderExpenses() {
@@ -1881,6 +1882,7 @@
     renderOverview();
     renderRoutine();
     renderExpenses();
+    switchMonth("january");
     renderLastMonthSplit();
   </script>
 </body>
