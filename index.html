@@ -1090,7 +1090,7 @@
     }
     .month-switcher {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -1227,6 +1227,13 @@
         <div>
           <div class="month-card-title">জানুয়ারি ২০২৭</div>
           <div class="month-card-sub">শুধুমাত্র জানুয়ারির বাজার খরচ</div>
+        </div>
+        <span class="month-card-badge">দেখুন</span>
+      </button>
+      <button type="button" class="month-card" id="monthCardJanuaryInternet" onclick="switchMonth('january_internet')">
+        <div>
+          <div class="month-card-title">জানুয়ারি ইন্টারনেট</div>
+          <div class="month-card-sub">ইন্টারনেট বিল ও খরচ</div>
         </div>
         <span class="month-card-badge">দেখুন</span>
       </button>
@@ -1477,6 +1484,11 @@
         { date: "2027-01-01", dateLabel: "জানুয়ারি ২০২৭", item: "বাটার", amount: 20 },
         { date: "2027-01-01", dateLabel: "জানুয়ারি ২০২৭", item: "ছুরি ধারানো", amount: 55 },
         { date: "2027-01-01", dateLabel: "জানুয়ারি ২০২৭", item: "পলিথিন", amount: 30 }
+      ],
+
+      // জানুয়ারি ২০২৭-এর ইন্টারনেট খরচের তালিকা
+      januaryInternetExpenses: [
+        { date: "2027-01-01", dateLabel: "জানুয়ারি ২০২৭", item: "ইন্টারনেট", amount: 300 }
       ]
     };
 
@@ -1716,35 +1728,42 @@
 
     let activeMonth = "december";
 
+    function getExpensesForTab(tab) {
+      if (tab === "january") return APP_DATA.januaryExpenses;
+      if (tab === "january_internet") return APP_DATA.januaryInternetExpenses;
+      return APP_DATA.expenses;
+    }
+
     function switchMonth(month) {
       activeMonth = month;
-      const decCard = document.getElementById("monthCardDecember");
-      const janCard = document.getElementById("monthCardJanuary");
+      const cards = [
+        { key: "december", el: document.getElementById("monthCardDecember") },
+        { key: "january", el: document.getElementById("monthCardJanuary") },
+        { key: "january_internet", el: document.getElementById("monthCardJanuaryInternet") }
+      ];
       const routineCard = document.getElementById("routineCard");
       const mainGrid = document.getElementById("mainGrid");
 
-      if (month === "january") {
-        decCard.classList.remove("active");
-        decCard.querySelector(".month-card-badge").textContent = "দেখুন";
-        janCard.classList.add("active");
-        janCard.querySelector(".month-card-badge").textContent = "সক্রিয়";
-        if (routineCard) routineCard.style.display = "none";
-        if (mainGrid) mainGrid.style.gridTemplateColumns = "1fr";
-      } else {
-        janCard.classList.remove("active");
-        janCard.querySelector(".month-card-badge").textContent = "দেখুন";
-        decCard.classList.add("active");
-        decCard.querySelector(".month-card-badge").textContent = "সক্রিয়";
-        if (routineCard) routineCard.style.display = "";
-        if (mainGrid) mainGrid.style.gridTemplateColumns = "";
-      }
+      cards.forEach(({ key, el }) => {
+        if (!el) return;
+        const isActive = key === month;
+        el.classList.toggle("active", isActive);
+        const badge = el.querySelector(".month-card-badge");
+        if (badge) badge.textContent = isActive ? "সক্রিয়" : "দেখুন";
+      });
 
-      const currentExpenses = month === "january" ? APP_DATA.januaryExpenses : APP_DATA.expenses;
+      const hideRoutine = month === "january" || month === "january_internet";
+      if (routineCard) routineCard.style.display = hideRoutine ? "none" : "";
+      if (mainGrid) mainGrid.style.gridTemplateColumns = hideRoutine ? "1fr" : "";
+
+      const currentExpenses = getExpensesForTab(month);
       const total = sumAmountsExact(currentExpenses);
       document.getElementById("totalExpense").textContent = formatCurrency(total);
       document.getElementById("expenseCountNote").textContent =
         month === "january"
           ? `জানুয়ারি: মোট ${toBnDigits(currentExpenses.length)}টি বাজার এন্ট্রি`
+          : month === "january_internet"
+          ? `জানুয়ারি ইন্টারনেট: মোট ${toBnDigits(currentExpenses.length)}টি এন্ট্রি`
           : `মোট ${toBnDigits(currentExpenses.length)}টি বাজার এন্ট্রি`;
 
       renderExpenses();
@@ -1757,7 +1776,7 @@
       tbody.innerHTML = "";
       tfoot.innerHTML = "";
 
-      const sourceExpenses = activeMonth === "january" ? APP_DATA.januaryExpenses : APP_DATA.expenses;
+      const sourceExpenses = getExpensesForTab(activeMonth);
       const filtered = [...sourceExpenses]
         .sort((a, b) => b.date.localeCompare(a.date))
         .filter((item) => {
