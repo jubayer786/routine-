@@ -75,10 +75,10 @@ const perPersonBase = lastMonthRemainingCents / memberCount;
 const remainder = lastMonthRemainingCents % memberCount;
 assert.equal(perPersonBase * memberCount + remainder, lastMonthRemainingCents, "Split sum mismatch");
 
-// 5. Validate January routine (continues 4-member cycle on Jan 1-2, then 5-member cycle from Jan 3)
+// 5. Validate January routine (Jan 1 from ongoing cycle, then Jan 2-31 in 5-member order)
 assert.ok(Array.isArray(APP_DATA.januaryMembers) && APP_DATA.januaryMembers.length === 5, "Exactly 5 January members required");
 assert.equal(new Set(APP_DATA.januaryMembers).size, 5, "January member names must be unique");
-assert.equal(APP_DATA.januaryMembers[4], "রাশেদুল ইসলাম", "রাশেদুল ইসলাম must be at the end of the serial");
+assert.deepEqual(APP_DATA.januaryMembers, ["সাব্বির ভাই", "জুবায়ের", "নাজমুল ভাই", "মাকসুদ ভাই", "রাশেদ ভাই"]);
 
 const janStart = parseLocalDate(APP_DATA.januaryRoutine.startDate);
 const janEnd = parseLocalDate(APP_DATA.januaryRoutine.endDate);
@@ -99,6 +99,11 @@ for (let i = 0; i < janTotalDays; i++) {
     assert.equal(duty.member, expected, `Jan 5-member mismatch on ${d.toISOString()}`);
   }
 }
+assert.equal(getDutyInfo(parseLocalDate("2027-01-02")).member, "সাব্বির ভাই");
+assert.equal(getDutyInfo(parseLocalDate("2027-01-03")).member, "জুবায়ের");
+assert.equal(getDutyInfo(parseLocalDate("2027-01-04")).member, "নাজমুল ভাই");
+assert.equal(getDutyInfo(parseLocalDate("2027-01-05")).member, "মাকসুদ ভাই");
+assert.equal(getDutyInfo(parseLocalDate("2027-01-06")).member, "রাশেদ ভাই");
 
 console.log("VERIFICATION PASSED");
 console.log(`Members (${APP_DATA.members.length}): ${APP_DATA.members.join(" -> ")}`);
