@@ -1266,6 +1266,29 @@
       </div>
     </section>
 
+    <!-- January Member Deposits -->
+    <section class="card split-card" id="depositsCard" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">কে কত টাকা দিয়েছে</h2>
+          <p class="card-subtitle">জানুয়ারি ২০২৭-এ সদস্যদের জমার হিসাব</p>
+        </div>
+        <span class="split-pill" id="depositsTotalBadge">মোট জমা ৳ ০</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>সদস্য</th>
+              <th class="text-right">জমার পরিমাণ</th>
+            </tr>
+          </thead>
+          <tbody id="depositsTableBody"></tbody>
+          <tfoot id="depositsTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
     <!-- Main Content: Routine & Expenses -->
     <div class="main-grid" id="mainGrid">
       <!-- Meal Routine Schedule -->
@@ -1370,7 +1393,7 @@
       title: "বাজার ও খাবারের রুটিন",
       subtitle: "৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব",
       currency: "৳",
-      lastUpdated: "2026-12-31",
+      lastUpdated: "2027-01-01",
 
       // ৪ জন সদস্যের নাম (যে ক্রমে দায়িত্ব ঘুরবে)
       members: [
@@ -1490,6 +1513,12 @@
       // জানুয়ারি ২০২৭-এর ইন্টারনেট খরচের তালিকা
       januaryInternetExpenses: [
         { date: "2027-01-01", dateLabel: "জানুয়ারি ২০২৭", item: "ইন্টারনেট", amount: 300 }
+      ],
+
+      // জানুয়ারি ২০২৭-এ কে কত টাকা দিয়েছে
+      januaryDeposits: [
+        { member: "নাজমুল ভাই", amount: 1500 },
+        { member: "মাকসুদ ভাই", amount: 1700 }
       ]
     };
 
@@ -1756,6 +1785,8 @@
       const hideRoutine = month === "january" || month === "january_internet";
       if (routineCard) routineCard.style.display = hideRoutine ? "none" : "";
       if (mainGrid) mainGrid.style.gridTemplateColumns = hideRoutine ? "1fr" : "";
+      const depositsCard = document.getElementById("depositsCard");
+      if (depositsCard) depositsCard.style.display = month === "december" ? "none" : "";
 
       const currentExpenses = getExpensesForTab(month);
       const total = sumAmountsExact(currentExpenses);
@@ -1898,10 +1929,45 @@
       });
     }
 
+    function renderDeposits() {
+      const deposits = Array.isArray(APP_DATA.januaryDeposits) ? APP_DATA.januaryDeposits : [];
+      const tbody = document.getElementById("depositsTableBody");
+      const tfoot = document.getElementById("depositsTableFoot");
+      const badge = document.getElementById("depositsTotalBadge");
+      if (!tbody || !tfoot || !badge) return;
+
+      const total = sumAmountsExact(deposits);
+      badge.textContent = `মোট জমা ${formatCurrency(total)}`;
+      tbody.innerHTML = "";
+
+      if (deposits.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" class="empty-state">কোনো জমার তথ্য নেই।</td></tr>';
+        tfoot.innerHTML = "";
+        return;
+      }
+
+      deposits.forEach((d) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${d.member}</strong></td>
+          <td class="amount">${formatCurrency(d.amount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td>সর্বমোট জমা (${toBnDigits(deposits.length)} জন)</td>
+          <td class="amount">${formatCurrency(total)}</td>
+        </tr>
+      `;
+    }
+
     initNoticeBoard();
     initFilters();
     renderOverview();
     renderRoutine();
+    renderDeposits();
     renderExpenses();
     switchMonth("january");
     renderLastMonthSplit();
