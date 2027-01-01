@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>রুটিন ও বাজার হিসাব</title>
-  <meta name="description" content="৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব" />
+  <meta name="description" content="৫ জনের খাবারের দায়িত্ব (৪ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব" />
   <meta property="og:title" content="রুটিন ও বাজার হিসাব" />
-  <meta property="og:description" content="৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব" />
+  <meta property="og:description" content="৫ জনের খাবারের দায়িত্ব (৪ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব" />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1152,9 +1152,9 @@
     <!-- Hero -->
     <header class="hero">
       <div class="hero-main">
-        <span class="hero-badge" id="cycleBadge">৪ জন • ৩ দিন পরপর নিজের পালা</span>
+        <span class="hero-badge" id="cycleBadge">৫ জন • ৪ দিন পরপর নিজের পালা</span>
         <h1 id="pageTitle">বাজার ও খাবারের রুটিন</h1>
-        <p id="pageSubtitle">৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব</p>
+        <p id="pageSubtitle">৫ জনের খাবারের দায়িত্ব (৪ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব</p>
         <div class="rotation-strip" id="rotationStrip"></div>
       </div>
       <div class="hero-today-card">
@@ -1219,7 +1219,7 @@
       <button type="button" class="month-card active" id="monthCardDecember" onclick="switchMonth('december')">
         <div>
           <div class="month-card-title">ডিসেম্বর ২০২৬</div>
-          <div class="month-card-sub">খাবারের রুটিন ও বাজার খরচ</div>
+          <div class="month-card-sub">শুধুমাত্র ডিসেম্বরের বাজার খরচ</div>
         </div>
         <span class="month-card-badge">সক্রিয়</span>
       </button>
@@ -1296,11 +1296,11 @@
         <div class="card-header">
           <div class="card-title-group">
             <h2 class="card-title">খাবারের দায়িত্বের রুটিন</h2>
-            <p class="card-subtitle" id="routineCardSubtitle">১ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ পর্যন্ত নির্ধারিত তালিকা</p>
+            <p class="card-subtitle" id="routineCardSubtitle">২ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ পর্যন্ত নির্ধারিত তালিকা</p>
           </div>
           <div class="filter-row">
             <select id="routineDaysSelect" aria-label="কয় দিনের রুটিন দেখবেন">
-              <option value="month" selected id="routineMonthOption">এই মাস (১–৩১ জানুয়ারি)</option>
+              <option value="month" selected id="routineMonthOption">এই মাস (২–৩১ জানুয়ারি)</option>
               <option value="12">আগামী ১২ দিন</option>
               <option value="30">আগামী ৩০ দিন</option>
             </select>
@@ -1391,20 +1391,12 @@
     const APP_DATA = {
       isDemo: false,
       title: "বাজার ও খাবারের রুটিন",
-      subtitle: "৪ জনের খাবারের দায়িত্ব (৩ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব",
+      subtitle: "৫ জনের খাবারের দায়িত্ব (৪ দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব",
       currency: "৳",
       lastUpdated: "2027-01-01",
 
-      // ৪ জন সদস্যের নাম (ডিসেম্বর ২০২৬-এর ক্রম)
+      // ৫ জন সদস্যের নাম (যে ক্রমে দায়িত্ব ঘুরবে)
       members: [
-        "মাকসুদ ভাই",
-        "নাজমুল ভাই",
-        "সাব্বির ভাই",
-        "জুবায়ের"
-      ],
-
-      // জানুয়ারি ২০২৭-এর ৫ জন সদস্যের নাম (শনিবার ২ জানুয়ারি থেকে নতুন সিরিয়াল)
-      januaryMembers: [
         "সাব্বির ভাই",
         "জুবায়ের",
         "নাজমুল ভাই",
@@ -1412,20 +1404,11 @@
         "রাশেদ ভাই"
       ],
 
-      // রুটিন কনফিগারেশন (ডিসেম্বর ২০২৬)
+      // জানুয়ারি ২০২৭ রুটিন কনফিগারেশন (২ জানুয়ারি থেকে ৩১ জানুয়ারি)
       routine: {
-        startDate: "2026-12-06", // রবিবার — মাকসুদ ভাইয়ের দিন থেকে শুরু
-        endDate: "2026-12-31",   // ডিসেম্বর মাসের শেষ পর্যন্ত নির্ধারিত তারিখ
-        daysPerTurn: 1           // প্রতিজনের দায়িত্ব ১ দিন (ফলে ৩ দিন পরপর নিজের পালা আসে)
-      },
-
-      // জানুয়ারি ২০২৭-এর রুটিন কনফিগারেশন
-      januaryRoutine: {
-        startDate: "2027-01-01",           // শুক্রবার — আজকের দিন সাব্বির ভাই
-        endDate: "2027-01-31",             // জানুয়ারি মাসের শেষ পর্যন্ত নির্ধারিত তারিখ
-        fiveMemberStartDate: "2027-01-02", // শনিবার — সাব্বির ভাই, রবিবার জুবায়ের, সোম নাজমুল, মঙ্গল মাকসুদ, বুধ রাশেদ ভাই
-        firstNewMemberIndex: 0,            // সাব্বির ভাই থেকে শুরু
-        daysPerTurn: 1                     // প্রতিজনের দায়িত্ব ১ দিন (৫ জনে ৪ দিন পরপর নিজের পালা)
+        startDate: "2027-01-02", // শনিবার — সাব্বির ভাই দিয়ে শুরু
+        endDate: "2027-01-31",   // জানুয়ারি মাসের শেষ পর্যন্ত নির্ধারিত তারিখ
+        daysPerTurn: 1           // প্রতিজনের দায়িত্ব ১ দিন (৫ জনে ৪ দিন পরপর নিজের পালা)
       },
 
       // গত মাসের খরচ (খাবার ও নেট বাবদ)
@@ -1434,6 +1417,7 @@
         note: "খাবার ও নেট বাবদ",
         totalAmount: 5120,
         paidAmount: 4000,
+        members: ["মাকসুদ ভাই", "নাজমুল ভাই", "সাব্বির ভাই", "জুবায়ের"],
         receivables: []
       },
 
@@ -1606,36 +1590,19 @@
     }
 
     function getDutyInfo(targetDate) {
-      const janCfg = APP_DATA.januaryRoutine;
-      const fiveStart = janCfg ? parseLocalDate(janCfg.fiveMemberStartDate) : null;
-
-      if (fiveStart && diffDays(targetDate, fiveStart) >= 0) {
-        const members = APP_DATA.januaryMembers;
-        const daysPerTurn = janCfg.daysPerTurn;
-        const delta = diffDays(targetDate, fiveStart);
-        const turnNumber = Math.floor(delta / daysPerTurn);
-        const startIdx = janCfg.firstNewMemberIndex || 0;
-        const memberIndex = (startIdx + turnNumber) % members.length;
-        const dayInTurn = (delta % daysPerTurn) + 1;
-        const cycleNumber = Math.floor(turnNumber / members.length) + 1;
-
-        return {
-          member: members[memberIndex],
-          memberIndex,
-          dayInTurn,
-          daysPerTurn,
-          cycleNumber
-        };
-      }
-
       const startDate = parseLocalDate(APP_DATA.routine.startDate);
+      const endDate = parseLocalDate(APP_DATA.routine.endDate);
       const daysPerTurn = APP_DATA.routine.daysPerTurn;
       const members = APP_DATA.members;
       const delta = diffDays(targetDate, startDate);
 
+      if (delta < 0 || diffDays(targetDate, endDate) > 0) {
+        return null;
+      }
+
       const turnNumber = Math.floor(delta / daysPerTurn);
-      const memberIndex = ((turnNumber % members.length) + members.length) % members.length;
-      const dayInTurn = (((delta % daysPerTurn) + daysPerTurn) % daysPerTurn) + 1;
+      const memberIndex = turnNumber % members.length;
+      const dayInTurn = (delta % daysPerTurn) + 1;
       const cycleNumber = Math.floor(turnNumber / members.length) + 1;
 
       return {
@@ -1655,7 +1622,7 @@
     function syncRoutineMemberFilter() {
       const routineFilter = document.getElementById("routineMemberFilter");
       const previousValue = routineFilter.value || "all";
-      const memberList = activeMonth === "december" ? APP_DATA.members : APP_DATA.januaryMembers;
+      const memberList = APP_DATA.members;
 
       routineFilter.innerHTML = '<option value="all">সবাই</option>';
       memberList.forEach((member) => {
@@ -1678,15 +1645,12 @@
     }
 
     function renderOverview() {
-      const isDecember = activeMonth === "december";
-      const displayMembers = isDecember ? APP_DATA.members : APP_DATA.januaryMembers;
-      const activeRoutine = isDecember ? APP_DATA.routine : APP_DATA.januaryRoutine;
+      const displayMembers = APP_DATA.members;
+      const activeRoutine = APP_DATA.routine;
       const gapDays = (displayMembers.length - 1) * activeRoutine.daysPerTurn;
 
       document.getElementById("pageTitle").textContent = APP_DATA.title;
-      document.getElementById("pageSubtitle").textContent = isDecember
-        ? APP_DATA.subtitle
-        : `${toBnDigits(displayMembers.length)} জনের খাবারের দায়িত্ব (${toBnDigits(gapDays)} দিন পরপর নিজের পালা) এবং বাজার খরচের হিসাব`;
+      document.getElementById("pageSubtitle").textContent = APP_DATA.subtitle;
       document.getElementById("cycleBadge").textContent =
         `${toBnDigits(displayMembers.length)} জন • ${toBnDigits(gapDays)} দিন পরপর নিজের পালা`;
 
@@ -1695,22 +1659,29 @@
       }
 
       const today = getTodayLocal();
+      const startDate = parseLocalDate(activeRoutine.startDate);
       const todayDuty = getDutyInfo(today);
 
       document.getElementById("todayDateLabel").textContent =
         `আজ ${BN_DAYS[today.getDay()]}, ${formatBnDate(today)}`;
-      document.getElementById("todayDutyPerson").textContent = todayDuty.member;
-      document.getElementById("todayDutyDetail").textContent =
-        todayDuty.daysPerTurn === 1
-          ? `আজকের রান্না ও খাবারের দায়িত্ব (চক্র ${toBnDigits(todayDuty.cycleNumber)})`
-          : `খাবারের দায়িত্ব • পালার ${toBnDigits(todayDuty.dayInTurn)}/${toBnDigits(todayDuty.daysPerTurn)} তম দিন`;
+      if (todayDuty) {
+        document.getElementById("todayDutyPerson").textContent = todayDuty.member;
+        document.getElementById("todayDutyDetail").textContent =
+          todayDuty.daysPerTurn === 1
+            ? `আজকের রান্না ও খাবারের দায়িত্ব (চক্র ${toBnDigits(todayDuty.cycleNumber)})`
+            : `খাবারের দায়িত্ব • পালার ${toBnDigits(todayDuty.dayInTurn)}/${toBnDigits(todayDuty.daysPerTurn)} তম দিন`;
+      } else {
+        document.getElementById("todayDutyPerson").textContent = "আজ রুটিন নেই";
+        document.getElementById("todayDutyDetail").textContent =
+          `নতুন রুটিন শুরু: ${formatBnDate(startDate)} (${BN_DAYS[startDate.getDay()]})`;
+      }
 
       // হিরো রোটেশন স্ট্রিপ
       const strip = document.getElementById("rotationStrip");
       strip.innerHTML = "";
       displayMembers.forEach((member, idx) => {
         const pill = document.createElement("span");
-        pill.className = `rotation-pill ${member === todayDuty.member ? "is-today" : ""}`;
+        pill.className = `rotation-pill ${todayDuty && member === todayDuty.member ? "is-today" : ""}`;
         pill.textContent = member;
         strip.appendChild(pill);
         if (idx < displayMembers.length - 1) {
@@ -1722,17 +1693,19 @@
       });
 
       // পরবর্তী ব্যক্তির দায়িত্ব কবে শুরু
-      const daysUntilNext = todayDuty.daysPerTurn - todayDuty.dayInTurn + 1;
-      const nextChangeDate = addDays(today, daysUntilNext);
+      const nextChangeDate = todayDuty
+        ? addDays(today, todayDuty.daysPerTurn - todayDuty.dayInTurn + 1)
+        : startDate;
       const nextDuty = getDutyInfo(nextChangeDate);
-      document.getElementById("nextDutyPerson").textContent = nextDuty.member;
-      document.getElementById("nextDutyDate").textContent =
-        `${formatBnDate(nextChangeDate)} (${BN_DAYS[nextChangeDate.getDay()]})`;
+      document.getElementById("nextDutyPerson").textContent = nextDuty ? nextDuty.member : "—";
+      document.getElementById("nextDutyDate").textContent = nextDuty
+        ? `${formatBnDate(nextChangeDate)} (${BN_DAYS[nextChangeDate.getDay()]})`
+        : "রুটিন সমাপ্ত";
 
       document.getElementById("lastUpdatedText").textContent =
         formatBnDate(parseLocalDate(APP_DATA.lastUpdated));
       document.getElementById("cycleStartText").textContent =
-        `রুটিন শুরু: ${formatBnDate(parseLocalDate(activeRoutine.startDate))}`;
+        `রুটিন শুরু: ${formatBnDate(startDate)}`;
 
       // খরচ গণনা (পূর্ণ পয়সা/সেন্ট ভিত্তিক নির্ভুল যোগফল)
       const currentExpenses = getExpensesForTab(activeMonth);
@@ -1748,9 +1721,10 @@
 
       // গত মাসের খরচ (খাবার ও নেট বাবদ)
       const lastMonth = APP_DATA.lastMonthSummary;
+      const splitCount = Array.isArray(lastMonth.members) ? lastMonth.members.length : APP_DATA.members.length;
       const remainingCents = Math.round((lastMonth.totalAmount - lastMonth.paidAmount) * 100);
       const remainingAmount = remainingCents / 100;
-      const perPerson = Math.round(remainingCents / APP_DATA.members.length) / 100;
+      const perPerson = Math.round(remainingCents / splitCount) / 100;
       document.getElementById("lastMonthStatLabel").textContent = lastMonth.title;
       document.getElementById("lastMonthTotal").textContent = formatCurrency(lastMonth.totalAmount);
       document.getElementById("lastMonthStatNote").textContent =
@@ -1763,19 +1737,14 @@
       const tbody = document.getElementById("routineTableBody");
       tbody.innerHTML = "";
 
-      const isDecember = activeMonth === "december";
-      const routineCfg = isDecember ? APP_DATA.routine : APP_DATA.januaryRoutine;
+      const routineCfg = APP_DATA.routine;
       const subtitleEl = document.getElementById("routineCardSubtitle");
       const monthOptEl = document.getElementById("routineMonthOption");
       if (subtitleEl) {
-        subtitleEl.textContent = isDecember
-          ? "৬ ডিসেম্বর থেকে ৩১ ডিসেম্বর ২০২৬ পর্যন্ত নির্ধারিত তালিকা"
-          : "১ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ পর্যন্ত নির্ধারিত তালিকা (নতুন সদস্য: রাশেদ ভাই)";
+        subtitleEl.textContent = "২ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ পর্যন্ত নির্ধারিত তালিকা";
       }
       if (monthOptEl) {
-        monthOptEl.textContent = isDecember
-          ? "এই মাস (৬–৩১ ডিসেম্বর)"
-          : "এই মাস (১–৩১ জানুয়ারি)";
+        monthOptEl.textContent = "এই মাস (২–৩১ জানুয়ারি)";
       }
 
       const today = getTodayLocal();
@@ -1793,13 +1762,15 @@
         const daysCount = Number(mode);
         const minStart = diffDays(today, start) >= 0 ? addDays(today, -2) : start;
         viewStart = diffDays(minStart, start) < 0 ? start : minStart;
-        totalDays = daysCount;
+        const maxAvailable = diffDays(monthEnd, viewStart) + 1;
+        totalDays = Math.min(daysCount, Math.max(0, maxAvailable));
       }
 
       let rowsRendered = 0;
       for (let i = 0; i < totalDays; i++) {
         const d = addDays(viewStart, i);
         const duty = getDutyInfo(d);
+        if (!duty) continue;
         if (memberFilter !== "all" && duty.member !== memberFilter) {
           continue;
         }
@@ -1860,7 +1831,7 @@
         if (badge) badge.textContent = isActive ? "সক্রিয়" : "দেখুন";
       });
 
-      const hideRoutine = month === "january_internet";
+      const hideRoutine = month === "december" || month === "january_internet";
       if (routineCard) routineCard.style.display = hideRoutine ? "none" : "";
       if (mainGrid) mainGrid.style.gridTemplateColumns = hideRoutine ? "1fr" : "";
       const depositsCard = document.getElementById("depositsCard");
@@ -1921,7 +1892,7 @@
 
     function renderLastMonthSplit() {
       const summary = APP_DATA.lastMonthSummary;
-      const members = APP_DATA.members;
+      const members = Array.isArray(summary.members) ? summary.members : APP_DATA.members;
       const totalCents = Math.round(Number(summary.totalAmount) * 100);
       const paidCents = Math.round(Number(summary.paidAmount) * 100);
       const remainingCents = totalCents - paidCents;
